@@ -1,0 +1,4 @@
+[server]
+# Max upload size for st.file_uploader, in megabytes.
+# Raised from Streamlit's 200 MB default to 10 GB to allow larger video files.
+maxUploadSize = 10240
