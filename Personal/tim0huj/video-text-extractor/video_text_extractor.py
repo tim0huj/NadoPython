@@ -30,7 +30,10 @@ def configure_tesseract():
     bundled_exe = os.path.join(bundled_dir, "tesseract.exe")
     if os.path.exists(bundled_exe):
         pytesseract.pytesseract.tesseract_cmd = bundled_exe
-        os.environ["TESSDATA_PREFIX"] = bundled_dir
+        # Tesseract expects TESSDATA_PREFIX to point at the directory that
+        # directly contains the *.traineddata files.
+        tessdata_dir = os.path.join(bundled_dir, "tessdata")
+        os.environ["TESSDATA_PREFIX"] = tessdata_dir if os.path.isdir(tessdata_dir) else bundled_dir
 
 
 def format_timestamp(seconds):
