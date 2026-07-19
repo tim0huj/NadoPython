@@ -1,0 +1,44 @@
+name: Build Video Text Extractor EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/video-text-extraction-exe-1q2u6g
+    paths:
+      - "Personal/tim0huj/video-text-extractor/**"
+      - ".github/workflows/build-video-text-extractor.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Personal/tim0huj/video-text-extractor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Tesseract OCR
+        run: choco install tesseract -y
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build EXE
+        shell: cmd
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name VideoTextExtractor ^
+            --add-data "C:\Program Files\Tesseract-OCR;tesseract" ^
+            video_text_extractor.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VideoTextExtractor-windows-exe
+          path: Personal/tim0huj/video-text-extractor/dist/VideoTextExtractor.exe
